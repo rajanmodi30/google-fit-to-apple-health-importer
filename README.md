@@ -1,50 +1,108 @@
-# Welcome to your Expo app 👋
+# Google Fit to Apple Health Importer
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Import your Google Fit activity data into Apple Health.
 
-## Get started
+## Features
 
-1. Install dependencies
+- ✅ Import Weight (kg)
+- ✅ Import Step Count
+- ✅ Import Distance (meters)
+- ✅ Import Active Calories (kcal)
+- ✅ Test mode - import first 10 records
+- ✅ Full import - import all records
+- ✅ Progress tracking during import
 
-   ```bash
-   npm install
-   ```
+## How to Use
 
-2. Start the app
+### 1. Export Data from Google Fit
 
-   ```bash
-   npx expo start
-   ```
+1. Go to [Google Takeout](https://takeout.google.com/)
+2. Deselect all products
+3. Select **Fit** only
+4. Click "Next step"
+5. Choose export format and delivery method
+6. Download your data
+7. Extract the ZIP file
+8. Locate the file: `Takeout/Fit/Daily activity metrics.csv`
 
-In the output, you'll find options to open the app in a
+### 2. Prepare Your CSV
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Your CSV file should have these columns:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```csv
+Date,Calories (kcal),Distance (m),Step count,Average weight (kg)
+2024-01-01,2750.5,5430.2,7245,75.5
+2024-01-02,3200.8,8920.5,11234,75.3
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+**Required Columns:**
+- `Date` - Format: YYYY-MM-DD
+- `Calories (kcal)` - Active calories burned
+- `Distance (m)` - Distance in meters
+- `Step count` - Number of steps
+- `Average weight (kg)` - Body weight in kilograms
 
-## Learn more
+**Note:** You can have additional columns (they will be ignored). Missing values are OK - the app will skip them.
 
-To learn more about developing your project with Expo, look at the following resources:
+### 3. Import to Apple Health
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. Open the app on your iOS device
+2. Tap **Request HealthKit Permission**
+3. Grant all requested permissions
+4. Choose import mode:
+   - **Test Mode** - Import first 10 records to verify
+   - **Full Import** - Import all records
+5. Tap **Select CSV File**
+6. Choose your exported CSV file
+7. Wait for import to complete
+8. Check Apple Health app to verify your data
 
-## Join the community
+## Example Data
 
-Join our community of developers creating universal apps.
+See `example-data.csv` for a sample file format with 10 days of data.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Troubleshooting
+
+### App crashes on launch
+- Make sure you have the latest iOS version
+- Try reinstalling the app
+
+### "Not authorized" error
+- Go to Settings → Privacy & Security → Health
+- Make sure the app has write permissions for all data types
+
+### No data appears in Health app
+- Open Apple Health app
+- Go to Browse → Activity
+- Check specific metrics (Steps, Distance, etc.)
+- Make sure dates match your CSV data
+
+### Import shows "0 days imported"
+- Check CSV format matches the example
+- Verify Date column format is YYYY-MM-DD
+- Ensure numeric values don't have special characters
+
+## Technical Details
+
+**Supported Data Types:**
+- `HKQuantityTypeIdentifierBodyMass` - Weight
+- `HKQuantityTypeIdentifierStepCount` - Steps
+- `HKQuantityTypeIdentifierDistanceWalkingRunning` - Distance
+- `HKQuantityTypeIdentifierActiveEnergyBurned` - Calories
+
+**Data Format:**
+- Weight: kilograms (kg)
+- Steps: count
+- Distance: meters (m)
+- Calories: kilocalories (kcal)
+
+**Import Time:**
+All records are timestamped at 12:00 PM on their respective dates.
+
+## Privacy
+
+All data is processed locally on your device. Nothing is sent to external servers.
+
+## License
+
+MIT
